@@ -1,0 +1,17 @@
+[package]
+name = "jiggle-it"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+core-graphics = "0.25.0"
+dispatch2 = "0.3.1"
+eframe = "0.38.1"
+fastrand = "2.5.0"
+global-hotkey = "0.11.0"
+tray-icon = "0.28.0"
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSColor", "NSGlassEffectView", "NSGraphics", "NSResponder", "NSView", "NSVisualEffectView", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSGeometry"] }
+raw-window-handle = "0.6.2"
