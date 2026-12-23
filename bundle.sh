@@ -3,12 +3,20 @@
 set -e
 cd "$(dirname "$0")"
 command -v cargo >/dev/null || PATH="$(brew --prefix rustup)/bin:$PATH"
-cargo build --release
+VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+if [ "$1" = "--dmg" ]; then
+  # For both Apple silicon and Intel.
+  cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
+  BINARIES="target/aarch64-apple-darwin/release/jiggle-it target/x86_64-apple-darwin/release/jiggle-it"
+else
+  cargo build --release
+  BINARIES=target/release/jiggle-it
+fi
 APP="target/release/Jiggle It!.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-cp target/release/jiggle-it "$APP/Contents/MacOS/jiggle-it"
+lipo -create $BINARIES -output "$APP/Contents/MacOS/jiggle-it"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -19,7 +27,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>jiggle-it</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>
@@ -37,4 +45,15 @@ if [ "$1" = "--install" ]; then
   rm -rf "/Applications/Jiggle It!.app"
   cp -R "$APP" /Applications/
   echo "Installed /Applications/Jiggle It!.app"
+fi
+
+# --dmg packs it in a disk image, next to a shortcut to Applications to drag it onto.
+if [ "$1" = "--dmg" ]; then
+  DMG="target/release/Jiggle-It-$VERSION.dmg"
+  STAGE=$(mktemp -d)
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -quiet -ov -format UDZO -volname "Jiggle It!" -srcfolder "$STAGE" "$DMG"
+  rm -rf "$STAGE"
+  echo "Built $DMG"
 fi

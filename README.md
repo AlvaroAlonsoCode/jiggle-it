@@ -19,16 +19,11 @@ The window uses the system's glass and blur, so its colours shift with whatever 
 
 ## Install
 
-You need macOS and [Rust](https://rustup.rs) 1.95 or later. The glass button needs macOS 26; older versions get a plain one.
+1. Download the disk image from the [latest release](https://github.com/AlvaroAlonsoCode/Jiggle-It/releases/latest).
+2. Open it and drag Jiggle It! onto Applications.
+3. Open the app. macOS blocks it the first time, because it isn't notarized by Apple. To let it through, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
-```sh
-git clone https://github.com/AlvaroAlonsoCode/Jiggle-It.git
-cd Jiggle-It
-./bundle.sh --install
-open '/Applications/Jiggle It!.app'
-```
-
-This builds the app and copies it to `/Applications`, replacing any copy already there. Without `--install`, the app stays in `target/release/Jiggle It!.app`.
+It runs on Apple silicon and Intel Macs. The glass needs macOS 26; older versions get plain buttons.
 
 ### Allow it to move the pointer
 
@@ -56,11 +51,26 @@ Scroll or drag a wheel to turn it, or click the value above or below. With the k
 
 Closing the window leaves Jiggle It! in the menu bar. To quit, choose **Quit Jiggle It!** from its menu.
 
-## Keep the permission between builds
+## Build it yourself
 
-macOS ties the Accessibility permission to the app's signature. By default every changed build gets a new signature, so you have to allow Jiggle It! again.
+You need [Rust](https://rustup.rs) 1.95 or later.
 
-To avoid that, create a certificate once:
+```sh
+git clone https://github.com/AlvaroAlonsoCode/Jiggle-It.git
+cd Jiggle-It
+./bundle.sh --install
+open '/Applications/Jiggle It!.app'
+```
+
+This builds the app and copies it to `/Applications`, replacing any copy already there. Without `--install`, the app stays in `target/release/Jiggle It!.app`.
+
+To publish a release, set the version in `Cargo.toml`, build once so `Cargo.lock` follows, commit, and push a matching tag, such as `v1.1.0`. GitHub Actions builds the disk image and adds it to the release.
+
+### Keep the permission between builds
+
+macOS ties the Accessibility permission to the app's signature. By default every changed build gets a new signature, so you have to allow Jiggle It! again. That goes for downloaded updates too.
+
+To avoid that for your own builds, create a certificate once:
 
 1. In Keychain Access, choose **Certificate Assistant → Create a Certificate**.
 2. Name it `Jiggle Local Signing`, with identity type **Self-Signed Root** and certificate type **Code Signing**.
