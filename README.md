@@ -64,7 +64,7 @@ open '/Applications/Jiggle It!.app'
 
 This builds the app and copies it to `/Applications`, replacing any copy already there. Without `--install`, the app stays in `target/release/Jiggle It!.app`.
 
-To publish a release, set the version in `Cargo.toml`, build once so `Cargo.lock` follows, commit, and push a matching tag, such as `v1.1.0`. GitHub Actions builds the disk image and adds it to the release.
+To publish a release, set the version in `Cargo.toml`, build once so `Cargo.lock` follows, commit, and push a matching tag, such as `v1.2.0`. GitHub Actions builds the disk image and adds it to the release.
 
 ### Keep the permission between builds
 

@@ -36,6 +36,9 @@ jobs:
             target
           key: rust-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
 
+      - name: Test
+        run: cargo test --release --locked
+
       - name: Build the disk image
         run: ./bundle.sh --dmg
 
